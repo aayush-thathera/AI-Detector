@@ -1,0 +1,6 @@
+node_modules/
+uploads/
+.env
+src/model/model.onnx
+src/model/detect.py
+__pycache__/
