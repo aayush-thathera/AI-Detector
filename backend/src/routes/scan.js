@@ -129,10 +129,12 @@ async function analyzeVideo(filePath) {
 router.post('/analyze', protect, upload.single('file'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
+    console.log('Analyzing file:', req.file.originalname, 'Type:', req.body.type);
     const type = req.body.type || 'image';
     const result = type === 'image'
       ? await analyzeImage(req.file.path)
       : await analyzeVideo(req.file.path);
+    console.log('Analysis result:', JSON.stringify(result));
     const scan = await Scan.create({
       user: req.user._id,
       type,
@@ -143,6 +145,7 @@ router.post('/analyze', protect, upload.single('file'), async (req, res) => {
     await User.findByIdAndUpdate(req.user._id, { $push: { scans: scan._id } });
     res.json({ scan });
   } catch (error) {
+    console.error('Analysis error:', error.message);
     res.status(500).json({ message: error.message });
   }
 });
