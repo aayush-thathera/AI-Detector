@@ -21,9 +21,10 @@ async function analyzeImage(filePath) {
   const imageBuffer = fs.readFileSync(filePath);
 
   console.log('Calling HuggingFace image-classification...');
+  const blob = new Blob([imageBuffer], { type: 'image/jpeg' });
   const results = await hf.imageClassification({
     model: 'umm-maybe/AI-image-detector',
-    data: imageBuffer,
+    data: blob,
   });
   console.log('HF results:', JSON.stringify(results));
 
@@ -71,9 +72,10 @@ async function analyzeVideo(filePath) {
 
   let results;
   try {
+    const blob = new Blob([imageBuffer], { type: 'video/mp4' });
     results = await hf.imageClassification({
       model: 'umm-maybe/AI-image-detector',
-      data: imageBuffer,
+      data: blob,
     });
   } catch {
     return {
