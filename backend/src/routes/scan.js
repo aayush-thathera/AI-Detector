@@ -13,7 +13,7 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } });
 
-const HF_API_URL = 'https://api-inference.huggingface.co/models/Ateeqq/ai-vs-human-image-detector';
+const HF_API_URL = 'https://api-inference.huggingface.co/models/umm-maybe/AI-image-detector';
 const HF_TOKEN = process.env.HF_TOKEN || '';
 
 async function queryHuggingFace(imageBuffer) {
