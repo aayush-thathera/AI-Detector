@@ -13,6 +13,8 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } });
 
+const fetch = require('node-fetch');
+
 const HF_API_URL = 'https://api-inference.huggingface.co/models/umm-maybe/AI-image-detector';
 const HF_TOKEN = process.env.HF_TOKEN || '';
 
