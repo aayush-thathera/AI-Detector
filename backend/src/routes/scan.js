@@ -13,34 +13,19 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } });
 
-const fetch = require('node-fetch');
-
-const HF_API_URL = 'https://api-inference.huggingface.co/models/umm-maybe/AI-image-detector';
-const HF_TOKEN = process.env.HF_TOKEN || '';
-
-async function queryHuggingFace(imageBuffer) {
-  const response = await fetch(HF_API_URL, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${HF_TOKEN}`,
-      'Content-Type': 'application/octet-stream',
-    },
-    body: imageBuffer,
-  });
-
-  if (!response.ok) {
-    const err = await response.text();
-    throw new Error(`HuggingFace API error: ${err}`);
-  }
-
-  return response.json();
-}
+const { HfInference } = require('@huggingface/inference');
+const hf = new HfInference(process.env.HF_TOKEN || '');
 
 async function analyzeImage(filePath) {
   const start = Date.now();
   const imageBuffer = fs.readFileSync(filePath);
 
-  const results = await queryHuggingFace(imageBuffer);
+  console.log('Calling HuggingFace image-classification...');
+  const results = await hf.imageClassification({
+    model: 'umm-maybe/AI-image-detector',
+    data: imageBuffer,
+  });
+  console.log('HF results:', JSON.stringify(results));
 
   let aiScore = 0;
   let humanScore = 0;
@@ -86,7 +71,10 @@ async function analyzeVideo(filePath) {
 
   let results;
   try {
-    results = await queryHuggingFace(imageBuffer);
+    results = await hf.imageClassification({
+      model: 'umm-maybe/AI-image-detector',
+      data: imageBuffer,
+    });
   } catch {
     return {
       aiProbability: 50,
@@ -94,7 +82,7 @@ async function analyzeVideo(filePath) {
       confidenceScore: 50,
       processingTime: +((Date.now() - start) / 1000).toFixed(2),
       riskLevel: 'Medium',
-      frameAnalysis: 'Video analysis requires frame extraction. Upload individual frames for better results.',
+      frameAnalysis: 'Video analysis limited. Upload individual frames for better results.',
     };
   }
 
