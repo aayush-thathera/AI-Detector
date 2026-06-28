@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+uploads/
+backend/src/model/model.onnx
+backend/src/model/detect.py
+__pycache__/
+.DS_Store
+*.log
